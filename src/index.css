@@ -1,0 +1,27 @@
+@import '@fontsource-variable/dm-sans/index.css';
+@import '@fontsource-variable/manrope/index.css';
+:root { font-family: 'DM Sans Variable', 'Segoe UI', sans-serif; color: #eff1ec; background: #101210; font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color-scheme: dark; font-size: 16px; --bg: #101210; --surface: #191c19; --border: #2a2f28; --accent: #c2ef8a; --text: #eff1ec; --muted: #939a90; --heading-font: 'Manrope Variable', 'Segoe UI', sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, select, textarea { font: inherit; }
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; border: 0; }
+a { color: inherit; text-decoration: none; }
+button:disabled { cursor: wait; opacity: .55; }
+button, a, input, select, textarea { outline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--accent); }
+input, select, textarea { width: 100%; border: 1px solid #394232; background: #141713; color: var(--text); border-radius: 7px; min-height: 44px; padding: 10px 13px; }
+input::placeholder, textarea::placeholder { color: #87917d; }
+input:focus, select:focus, textarea:focus { border-color: #a2c47d; }
+input[type='checkbox'] { width: 17px; height: 17px; min-height: 0; accent-color: var(--accent); cursor: pointer; }
+select { padding-right: 34px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23939a90' stroke-width='1.5'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; }
+textarea { resize: vertical; }
+img { display: block; max-width: 100%; }
+svg { flex-shrink: 0; vertical-align: middle; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--heading-font); }
+::selection { background: #c2ef8a; color: #17200f; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: #3a4335; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #111410; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

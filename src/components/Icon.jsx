@@ -1,0 +1,35 @@
+const paths = {
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  library: <><path d="M4 4v16M9 4v16M14 4v16M18 4l3 16" /><path d="M3 8h7M13 16h3" /></>,
+  compass: <><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></>,
+  sparkles: <><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z" /><path d="m20 2 .7 1.3L22 4l-1.3.7L20 6l-.7-1.3L18 4l1.3-.7L20 2Z" /></>,
+  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />,
+  chart: <><path d="M4 3v17h17M9 15V9m5 6V5m5 10v-5" /></>,
+  settings: <><path d="m10 3-.6 2.1-2 .9-2-.6-2 3.4 1.6 1.5v2.4L3.4 14l2 3.5 2-.6 2 .9.6 2.2h4l.6-2.2 2-.9 2 .6 2-3.5-1.6-1.3v-2.4l1.6-1.5-2-3.4-2 .6-2-.9L14 3h-4Z" /><circle cx="12" cy="11.5" r="3" /></>,
+  search: <><circle cx="10.8" cy="10.8" r="7.3" /><path d="m16 16 5 5" /></>,
+  bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  close: <path d="m6 6 12 12M6 18 18 6" />,
+  chevron: <path d="m9 5 7 7-7 7" />,
+  down: <path d="m6 9 6 6 6-6" />,
+  play: <path d="m8 4 12 8-12 8V4Z" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  trophy: <><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4" /></>,
+  star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />,
+  gamepad: <><path d="M7 6h10c3 0 4 4 5 10 .5 3-2 4-4 2l-2-2H8l-2 2c-2 2-4.5 1-4-2C3 10 4 6 7 6Z" /><path d="M7 9v5M4.5 11.5h5M16 10h.01M19 13h.01" /></>,
+  check: <path d="m5 12 4 4L19 6" />,
+  list: <><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01" /></>,
+  filter: <><path d="M4 7h16M4 17h16M8 4v6m8 4v6" /></>,
+  logout: <><path d="M9 4H4v16h5m6-12 4 4-4 4m-6-4h11" /></>,
+  link: <><path d="m10 13 4-4m-6 7-1 1a4.2 4.2 0 0 1-6-6l4-4a4.2 4.2 0 0 1 6 0m2 1 1-1a4.2 4.2 0 0 1 6 6l-4 4a4.2 4.2 0 0 1-6 0" /></>,
+  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10h.01" /></>,
+  download: <><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" /></>,
+  trash: <><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></>,
+  refresh: <><path d="M20 7v5h-5M4 17v-5h5M5.2 8a8 8 0 0 1 13-3L20 8M4 16l1.8 3A8 8 0 0 0 19 16" /></>,
+}
+
+export default function Icon({ name, size = 20, className = '', ...props }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true" {...props}>{paths[name] || paths.gamepad}</svg>
+}

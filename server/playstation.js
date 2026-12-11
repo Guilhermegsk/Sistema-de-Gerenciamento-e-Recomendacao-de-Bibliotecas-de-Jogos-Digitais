@@ -200,9 +200,9 @@ export async function playStationAchievements({ accessToken }, externalId) {
   return definitions.map(definition => {
     const item = byId.get(definition.trophyId)
     if (!item) throw unavailable('A lista de troféus retornada está incompleta.')
-    const obtained = item.earned === true
+    const obtained = item.earned === true, rarity = Number.parseFloat(item.trophyEarnedRate)
     return { code: String(definition.trophyId), name: definition.trophyName || `Troféu ${definition.trophyId}`,
-      type: (definition.trophyType || 'trophy').toUpperCase(), missable: null, obtained, obtainedAt: obtained ? item.earnedDateTime || null : null }
+      type: (definition.trophyType || 'trophy').toUpperCase(), missable: null, rarity: rarity >= 0 && rarity <= 100 ? rarity : null, obtained, obtainedAt: obtained ? item.earnedDateTime || null : null }
   })
 }
 async function trophies(path, service, access) {

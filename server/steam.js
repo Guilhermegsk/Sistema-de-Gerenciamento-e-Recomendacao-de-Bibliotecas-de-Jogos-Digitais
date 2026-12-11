@@ -67,6 +67,14 @@ export async function steamGames(account) {
   return games
 }
 
+/** Porcentagem de jogadores com cada conquista. Dado público e complementar: uma falha não impede a sincronização. */
+async function globalRarity(appId) {
+  try {
+    const { achievementpercentages: data } = await getJson(`${API}/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/?gameid=${appId}`)
+    return new Map((data?.achievements || []).map(item => [item.name, Number(item.percent)]).filter(([, percent]) => percent >= 0 && percent <= 100))
+  } catch (error) { if (error instanceof PlatformError) return new Map(); throw error }
+}
+
 export async function steamAchievements(account, externalId) {
   if (!/^[0-9]{1,10}$/.test(externalId)) throw badRequest('Identificador Steam inválido.')
   let definitions
@@ -85,13 +93,14 @@ export async function steamAchievements(account, externalId) {
   if (!player?.success || !Array.isArray(player.achievements)) {
     throw unavailable('O progresso da Steam está privado ou indisponível. A última sincronização foi preservada.')
   }
+  const rarity = await globalRarity(externalId)
   const byCode = new Map(player.achievements.map(item => [item.apiname, item]))
   return definitions.map(({ name: code, displayName }) => {
     const item = byCode.get(code)
     if (!code || !item) throw unavailable('A Steam retornou conquistas incompletas. Os dados anteriores foram preservados.')
     const obtained = item.achieved === 1
     // A Steam não classifica conquistas perdíveis.
-    return { code, name: displayName || code, type: 'ACHIEVEMENT', missable: null, obtained,
+    return { code, name: displayName || code, type: 'ACHIEVEMENT', missable: null, rarity: rarity.get(code) ?? null, obtained,
       obtainedAt: obtained && item.unlocktime > 0 ? new Date(item.unlocktime * 1000).toISOString() : null }
   })
 }

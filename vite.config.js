@@ -10,7 +10,7 @@ const root = import.meta.dirname
 
 /** Executa localmente as mesmas funções da pasta /api que a Vercel executa em produção. */
 function vercelFunctions() {
-  const serve = (load, local = {}) => async (req, res, next) => {
+  const handle = (load, local) => async (req, res, next) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
     if (!/^\/api(\/[a-z]+)+$/.test(url.pathname)) return next()
     const file = join(root, local[url.pathname] || `${url.pathname}.js`)
@@ -24,6 +24,11 @@ function vercelFunctions() {
     response.headers.forEach((value, name) => { if (name !== 'set-cookie') res.setHeader(name, value) })
     if (response.headers.getSetCookie().length) res.setHeader('set-cookie', response.headers.getSetCookie())
     res.end(Buffer.from(await response.arrayBuffer()))
+  }
+  const serve = (load, local = {}) => {
+    const run = handle(load, local)
+    // O navegador cancela consultas ao trocar de tela; a conexão encerrada não pode derrubar o servidor.
+    return (req, res, next) => run(req, res, next).catch(error => { if (!res.destroyed) next(error) })
   }
   return {
     name: 'sgrbj-vercel-functions',

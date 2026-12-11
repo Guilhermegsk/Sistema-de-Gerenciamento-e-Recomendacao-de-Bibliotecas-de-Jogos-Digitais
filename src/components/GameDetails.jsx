@@ -3,7 +3,8 @@ import Icon from './Icon'
 import Modal from './Modal'
 import { GameArtwork, StatusBadge } from './GameCard'
 import { GameEditor } from './Forms'
-import { GameAchievements, GameGuides } from './GameActivity'
+import { GameAchievements } from './GameActivity'
+import { GameGuides } from './Guides'
 import { PRIORITIES, STATUSES, hoursLabel } from '../data/games'
 
 export default function GameDetails({ game, onClose, onUpdate, onRemove, onProgress, notify, busy }) {

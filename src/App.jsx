@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
 import GameDetails from './components/GameDetails'
 import { AddGameForm, AuthScreen } from './components/Forms'
+import { PreferencesSetup } from './components/Preferences'
 import { ErrorState, LoadingState } from './components/AsyncState'
 import Dashboard from './pages/Dashboard'
 import Library from './pages/Library'
@@ -10,6 +11,7 @@ import Recommendations from './pages/Recommendations'
 import Integrations from './pages/Integrations'
 import Profile from './pages/Profile'
 import Achievements from './pages/Achievements'
+import Guides from './pages/Guides'
 import { api } from './lib/api'
 import { clearSession, readSession, saveSession } from './lib/session'
 import { useLibrary } from './lib/useLibrary'
@@ -24,6 +26,7 @@ const navigation = [
   { id: 'recomendacoes', label: 'Recomendações', icon: 'sparkles' },
   { id: 'favoritos', label: 'Favoritos', icon: 'heart' },
   { id: 'conquistas', label: 'Conquistas', icon: 'trophy' },
+  { id: 'guias', label: 'Guias', icon: 'compass' },
 ]
 const extraNavigation = [
   { id: 'plataformas', label: 'Plataformas', icon: 'link' },
@@ -165,13 +168,15 @@ function Workspace({ session, onLogout, refreshOnLogin }) {
           {page === 'backlog' && <Backlog {...common} />}
           {page === 'recomendacoes' && <Recommendations {...common} />}
           {page === 'conquistas' && <Achievements {...common} error={data.progressError} pendingDetails={pendingAchievements} onRetry={() => data.loadProgress()} />}
+          {page === 'guias' && <Guides {...common} />}
           {page === 'plataformas' && <Integrations {...common} userId={session.id} reloadGames={data.reloadGames} onReport={recordReport} latestReport={importReport} autoSyncing={platformSync.working} onSyncComplete={platformSync.clearError} />}
-          {page === 'perfil' && <Profile profile={profile} onSave={data.saveProfile} notify={setToast} onLogout={onLogout} busy={data.pending} />}
+          {page === 'perfil' && <Profile key={String(data.needsPreferences)} profile={profile} onSave={data.saveProfile} notify={setToast} onLogout={onLogout} busy={data.pending} />}
         </>}
       </main>
     </div>
     {modal?.type === 'add' && <AddGameForm games={data.games} onAdd={add} onClose={() => setModal(null)} />}
     {selectedGame && <GameDetails game={selectedGame} onClose={() => setModal(null)} onUpdate={data.updateGame} onRemove={remove} onProgress={data.recordProgress} notify={setToast} busy={data.pending} />}
+    {data.needsPreferences && <PreferencesSetup profile={data.profile} onSave={data.saveProfile} onFinish={data.finishPreferences} />}
     {toast && <div className="toast" role="status"><span><Icon name="check" size={17} /></span>{toast}<button className="icon-button" aria-label="Dispensar mensagem" onClick={() => setToast('')}><Icon name="close" size={16} /></button></div>}
   </div>
 }

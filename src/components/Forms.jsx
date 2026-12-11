@@ -82,7 +82,7 @@ export function AuthScreen({ onSession, message }) {
     finally { setBusy(false) }
   }
   return <div className="auth-screen">
-    <div className="auth-art"><div className="brand"><span className="brand-mark"><Icon name="gamepad" size={26} /></span>sgrbj<span className="brand-period">.</span></div><div><div className="eyebrow">SUA BIBLIOTECA. SUAS HISTÓRIAS.</div><h1>O próximo grande jogo<br />já é seu.</h1><p>Todos os seus jogos em um lugar.<br />Encontre a próxima aventura na sua coleção.</p></div><span className="auth-caption">Sistema de gerenciamento e recomendação de bibliotecas de jogos digitais</span></div>
+    <div className="auth-art"><div className="brand"><span className="brand-mark"><Icon name="gamepad" size={26} /></span>sgrbj<span className="brand-period">.</span></div><div><p>Todos os seus jogos em um lugar.<br />Encontre a próxima aventura na sua coleção.</p></div><span className="auth-caption">Sistema de gerenciamento e recomendação de bibliotecas de jogos digitais</span></div>
     <div className="auth-form-wrap"><div className="auth-form"><span className="demo-pill"><Icon name="gamepad" size={15} />SUA CONTA SGRBJ</span><h2>{register ? 'Sua próxima fase começa aqui.' : 'Bom ter você de volta.'}</h2><p className="muted">{register ? 'Crie sua conta e comece a organizar sua coleção.' : 'Entre na sua conta para continuar.'}</p>
       {(created && !register ? <div className="notice" role="status">Conta criada com sucesso. Entre com seu e-mail e senha.</div> : message && <div className="notice" role="status">{message}</div>)}
       <form className="form" onSubmit={submit} key={String(register)}><fieldset disabled={busy} className="form-fieldset">

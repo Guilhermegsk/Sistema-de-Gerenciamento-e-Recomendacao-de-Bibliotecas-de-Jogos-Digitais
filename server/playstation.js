@@ -12,8 +12,9 @@ const clientSecret = () => process.env.PSN_CLIENT_SECRET || 'ucPjka5tntB2KqsP'
 
 /** Troca o código NPSSO da sessão do próprio usuário por tokens. O NPSSO não é guardado. */
 export async function authorize(npsso) {
-  if (typeof npsso !== 'string' || !/^[A-Za-z0-9_-]{64}$/.test(npsso)) {
-    throw badRequest('O código NPSSO deve ter 64 caracteres. Copie o valor completo.')
+  // Costuma ter 64 caracteres, mas quem decide se é válido é a Sony; aqui só se garante um valor seguro para o cabeçalho.
+  if (typeof npsso !== 'string' || !/^[\x21\x23-\x2b\x2d-\x3a\x3c-\x5b\x5d-\x7e]{20,2048}$/.test(npsso)) {
+    throw badRequest('O código NPSSO está incompleto. Copie o valor completo.')
   }
   const response = await call(`${AUTH}/authorize?${new URLSearchParams({
     access_type: 'offline', client_id: clientId(), redirect_uri: REDIRECT, response_type: 'code', scope: SCOPE,

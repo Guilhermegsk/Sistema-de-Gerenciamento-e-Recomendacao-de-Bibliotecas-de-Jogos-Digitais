@@ -13,11 +13,11 @@ Requer Node.js 22 ou superior.
 
 ```bash
 npm install
-cp .env.example .env.local   # preencha os valores
+cp .env.example .env.local   # opcional
 npm run dev
 ```
 
-O `npm run dev` também executa as funções de `api/`. Sem `STEAM_API_KEY`, tudo funciona, exceto o botão da Steam.
+O `npm run dev` também executa as funções de `api/`. As variáveis são opcionais em desenvolvimento.
 
 ## Publicar na Vercel
 
@@ -33,8 +33,14 @@ O `npm run dev` também executa as funções de `api/`. Sem `STEAM_API_KEY`, tud
 
 ## Conectar as contas
 
-- **Steam**: o botão leva ao login oficial e volta para o site. Os “Detalhes dos jogos” precisam estar públicos nas configurações de privacidade da Steam.
-- **PlayStation**: entre no site oficial, abra a página da sessão indicada na tela e cole o código NPSSO. A Sony não oferece login para sites de terceiros; este conector usa o protocolo da comunidade (psn-api), que pode mudar sem aviso.
+**No próprio computador (`npm run dev`)**: com Chrome, Edge ou Brave instalado, o botão abre uma janela separada no site oficial da Steam ou da Sony. Depois do login, a sessão é capturada automaticamente, a janela fecha e os jogos são importados. Não é preciso ter `STEAM_API_KEY`; nesse caso, a sessão da Steam dura cerca de um dia.
+
+**No site publicado**: um servidor remoto não consegue abrir uma janela no computador do visitante, e o navegador não deixa um site ler a sessão de outro.
+
+- **Steam**: o botão leva ao login oficial e volta conectado, sem copiar nada. Requer `STEAM_API_KEY`, e os “Detalhes dos jogos” precisam estar públicos nas configurações de privacidade da Steam.
+- **PlayStation**: a Sony não oferece login para sites de terceiros. A tela abre o login oficial e, em seguida, a página com o código da sessão (NPSSO), que o usuário copia e cola.
+
+O conector da PlayStation usa o protocolo da comunidade (psn-api), que pode mudar sem aviso.
 
 ## Requisitos
 

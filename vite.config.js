@@ -4,15 +4,16 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import { findBrowser } from './server/local/browser.js'
 
 const root = import.meta.dirname
 
 /** Executa localmente as mesmas funções da pasta /api que a Vercel executa em produção. */
 function vercelFunctions() {
-  const serve = load => async (req, res, next) => {
+  const serve = (load, local = {}) => async (req, res, next) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
     if (!/^\/api(\/[a-z]+)+$/.test(url.pathname)) return next()
-    const file = join(root, `${url.pathname}.js`)
+    const file = join(root, local[url.pathname] || `${url.pathname}.js`)
     const handler = existsSync(file) && (await load(file))[req.method]
     if (!handler) { res.statusCode = 404; return res.end() }
     const chunks = []
@@ -26,7 +27,11 @@ function vercelFunctions() {
   }
   return {
     name: 'sgrbj-vercel-functions',
-    configureServer(server) { server.middlewares.use(serve(file => server.ssrLoadModule(file))) },
+    configureServer(server) {
+      // Login em janela separada: só em desenvolvimento, quando há um navegador instalado nesta máquina.
+      if (findBrowser()) process.env.SGRBJ_LOGIN_WINDOW = '1'
+      server.middlewares.use(serve(file => server.ssrLoadModule(file), { '/api/login': 'server/local/login.js' }))
+    },
     configurePreviewServer(server) {
       const [{ headers }] = JSON.parse(readFileSync(resolve(root, 'vercel.json'), 'utf8')).headers
       server.middlewares.use((req, res, next) => { headers.forEach(({ key, value }) => res.setHeader(key, value)); next() })

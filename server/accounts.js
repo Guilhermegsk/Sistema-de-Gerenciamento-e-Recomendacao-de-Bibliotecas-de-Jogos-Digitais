@@ -12,11 +12,14 @@ function kindOf(platform) {
 }
 
 export function capabilities() {
-  const psn = vaultConfigured(), steam = psn && steamConfigured()
+  const psn = vaultConfigured()
+  // Definida pelo servidor de desenvolvimento: o login em janela separada só existe no próprio computador.
+  const window = process.env.SGRBJ_LOGIN_WINDOW === '1'
+  const steam = psn && (window || steamConfigured())
   const missing = { supported: false, configured: false, loginAvailable: false, authentication: 'unavailable' }
   return [
-    { platform: 'Steam', supported: true, configured: steam, loginAvailable: steam, authentication: 'openid' },
-    { platform: 'PlayStation', supported: true, configured: psn, loginAvailable: psn, authentication: 'npsso' },
+    { platform: 'Steam', supported: true, configured: steam, loginAvailable: steam, authentication: window ? 'browser' : 'openid' },
+    { platform: 'PlayStation', supported: true, configured: psn, loginAvailable: psn, authentication: window ? 'browser' : 'npsso' },
     { platform: 'Xbox', ...missing }, { platform: 'Epic Games', ...missing },
   ]
 }
@@ -39,6 +42,11 @@ export async function withAccount(request, platform, action) {
   let current = readSealed(request, cookieName(kindOf(platform).kind, ownerId)), cookies = []
   if (!current) throw new PlatformError(401, `Conecte sua conta ${platform} antes de consultar seus jogos.`, { expired: true })
   try {
+    if (platform === 'Steam' && current.accessToken && current.expiresAt < Date.now() + 60_000) {
+      // A sessão web da Steam dura cerca de um dia e não é renovável.
+      if (!steamConfigured()) throw new PlatformError(401, 'Sua sessão Steam expirou. Entre na Steam novamente para atualizar seus jogos.', { expired: true })
+      current = { accountId: current.accountId }
+    }
     if (platform === 'PlayStation' && current.expiresAt < Date.now() + 60_000) {
       current = await refresh(current)
       cookies = saveAccount(request, platform, ownerId, current)

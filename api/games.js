@@ -7,6 +7,6 @@ export const POST = endpoint(async request => {
   const { platform } = await body(request)
   return withAccount(request, platform, async account => ({
     accountId: account.accountId,
-    games: platform === 'Steam' ? await steamGames(account.accountId) : await playStationGames(account),
+    games: platform === 'Steam' ? await steamGames(account) : await playStationGames(account),
   }))
 })

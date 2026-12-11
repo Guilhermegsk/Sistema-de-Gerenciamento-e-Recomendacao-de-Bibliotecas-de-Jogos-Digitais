@@ -3,7 +3,7 @@ import Icon from './Icon'
 const labels = { Steam: 'Entrar com Steam', PlayStation: 'Entrar com PlayStation' }
 const descriptions = {
   Steam: 'Entre na Steam para conectar sua própria conta e importar os jogos disponíveis.',
-  PlayStation: 'Entre no site oficial da PlayStation e use o código da sua sessão para importar seus jogos.',
+  PlayStation: 'Entre no site oficial da PlayStation para conectar sua conta e importar seus jogos.',
 }
 
 export default function PlatformAccounts({ platforms, connections, games, busy, working, onConnect, onSync, onUnlink }) {

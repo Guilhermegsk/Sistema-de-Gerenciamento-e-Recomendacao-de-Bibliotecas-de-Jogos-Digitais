@@ -38,6 +38,10 @@ try {
     await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste')
     await page.getByLabel('Confirmar senha').fill('senha-de-teste')
     await button('Criar conta').click()
+    await expect(page.getByRole('status')).toContainText('Conta criada com sucesso'); await shot('conta-criada')
+    await expect(page.getByRole('textbox', { name: 'E-mail' })).toHaveValue('ana@example.com')
+    await page.getByLabel('Senha', { exact: true }).fill('senha-de-teste')
+    await button('Entrar').click()
     await expect(page.locator('main h1')).toHaveText('Bom te ver, Ana.')
   })
   await step('inclusão manual e persistência após recarregar', async () => {
@@ -58,10 +62,17 @@ try {
   })
   await step('PlayStation: código da sessão e importação', async () => {
     await button('Entrar com PlayStation').click()
-    const field = page.getByLabel('Código da sessão (NPSSO)')
-    await field.fill('incompleto'); await button('Conectar conta').click()
-    await expect(page.getByRole('alert')).toContainText('64 caracteres'); await shot('playstation')
-    await field.fill(`{"npsso":"${NPSSO}"}`); await button('Conectar conta').click()
+    const field = page.getByLabel('Ou cole aqui o código da sessão (NPSSO)')
+    await field.fill('incompleto'); await field.press('Enter')
+    await expect(page.getByRole('alert')).toContainText('Não encontramos o código'); await shot('playstation')
+    for (const [name, host] of [['Abrir login da Sony', 'web.np.playstation.com'], ['Já entrei, mostrar código', 'ca.account.sony.com']]) {
+      await context.route(`https://${host}/**`, route => route.fulfill({ contentType: 'text/html', body: 'ok' }))
+      const popup = page.waitForEvent('popup'); await button(name).click()
+      const opened = await popup; assert.equal(new URL(opened.url()).host, host); await opened.close()
+    }
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
+    await page.evaluate(text => navigator.clipboard.writeText(text), `{"npsso":"${NPSSO}"}`)
+    await button('Colar e conectar').click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(card('PlayStation')).toContainText('4 jogos'); await shot('plataformas')
   })

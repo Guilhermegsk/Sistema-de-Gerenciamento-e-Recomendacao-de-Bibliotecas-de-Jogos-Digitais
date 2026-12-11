@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import Modal from '../components/Modal'
 import PlatformAccounts from '../components/PlatformAccounts'
+import PlatformLogin from '../components/PlatformLogin'
 import PlayStationLogin from '../components/PlayStationLogin'
 import { ErrorState, LoadingState } from '../components/AsyncState'
 import { api } from '../lib/api'
@@ -23,7 +24,7 @@ export default function Integrations({ games, userId, reloadGames, notify, onRep
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
   const [working, setWorking] = useState('')
-  const [playStationLogin, setPlayStationLogin] = useState(false)
+  const [login, setLogin] = useState(null)
   const [unlinking, setUnlinking] = useState(null)
   const busy = Boolean(working) || autoSyncing
   const load = useCallback(async signal => {
@@ -90,7 +91,7 @@ export default function Integrations({ games, userId, reloadGames, notify, onRep
   }
   async function connect(platform) {
     const method = platforms.find(item => item.platform === platform)?.authentication
-    if (method === 'npsso') { setError(''); setPlayStationLogin(true); return }
+    if (['browser', 'npsso'].includes(method)) { setError(''); setLogin({ platform, method }); return }
     setWorking(`authorize:${platform}`); setError(''); clearPlatformAuthorization()
     try {
       if (readSession()?.id !== userId) throw new Error('Sua sessão não pode ser mantida durante a autorização. Entre novamente e permita o armazenamento nesta aba.')
@@ -101,9 +102,9 @@ export default function Integrations({ games, userId, reloadGames, notify, onRep
     } catch (failure) { clearPlatformAuthorization(); setError(platformErrorMessage(failure, platform)) }
     finally { setWorking('') }
   }
-  async function platformConnected() {
-    setPlayStationLogin(false)
-    await sync('PlayStation')
+  async function platformConnected(platform) {
+    setLogin(null)
+    await sync(platform)
   }
   async function unlink() {
     const platform = unlinking
@@ -143,7 +144,8 @@ export default function Integrations({ games, userId, reloadGames, notify, onRep
       {report.accepted.length > 0 && <p className="import-accepted"><Icon name="check" size={16} />{report.accepted.slice(0, 8).map(item => item.title).join(', ')}{report.accepted.length > 8 && ` e mais ${report.accepted.length - 8}`}</p>}
       {report.rejected.length > 0 && <div className="rejected-table"><table><thead><tr><th>Linha</th><th>Jogo</th><th>Motivo</th></tr></thead><tbody>{report.rejected.slice(0, 100).map((item, index) => <tr key={index}><td>{item.row}</td><td>{item.title || 'Sem título'}</td><td>{item.reason}</td></tr>)}</tbody></table>{report.rejected.length > 100 && <p>Mostrando os primeiros 100 registros rejeitados.</p>}</div>}
     </section>}
-    {playStationLogin && <PlayStationLogin onConnected={platformConnected} onClose={() => setPlayStationLogin(false)} />}
+    {login?.method === 'browser' && <PlatformLogin platform={login.platform} onConnected={platformConnected} onClose={() => setLogin(null)} />}
+    {login?.method === 'npsso' && <PlayStationLogin onConnected={platformConnected} onClose={() => setLogin(null)} />}
     {unlinking && <Modal title={`Desconectar ${unlinking}?`} onClose={() => { if (!busy) setUnlinking(null) }}><p className="description">Seus jogos e seu progresso serão preservados na biblioteca. Você poderá autorizar sua conta novamente quando quiser.</p>{error && <p className="form-error" role="alert">{error}</p>}<div className="modal-footer"><button className="button button-secondary" disabled={busy} onClick={() => setUnlinking(null)}>Cancelar</button><button className="button button-danger" disabled={busy} onClick={unlink}>Confirmar desconexão</button></div></Modal>}
   </>
 }

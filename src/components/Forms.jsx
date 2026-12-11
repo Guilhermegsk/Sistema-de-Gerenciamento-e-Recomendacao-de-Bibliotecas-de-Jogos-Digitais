@@ -65,6 +65,7 @@ export function AuthScreen({ onSession, message }) {
   const [register, setRegister] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [created, setCreated] = useState('')
   async function submit(event) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
@@ -73,17 +74,20 @@ export function AuthScreen({ onSession, message }) {
     values.email = values.email.trim()
     if (register) values.name = values.name.trim()
     setBusy(true); setError('')
-    try { onSession(await (register ? api.register(values) : api.login(values))) }
+    try {
+      if (register) { await api.register(values); setCreated(values.email); setRegister(false) }
+      else onSession(await api.login(values))
+    }
     catch (failure) { setError(failure.message) }
     finally { setBusy(false) }
   }
   return <div className="auth-screen">
     <div className="auth-art"><div className="brand"><span className="brand-mark"><Icon name="gamepad" size={26} /></span>sgrbj<span className="brand-period">.</span></div><div><div className="eyebrow">SUA BIBLIOTECA. SUAS HISTÓRIAS.</div><h1>O próximo grande jogo<br />já é seu.</h1><p>Todos os seus jogos em um lugar.<br />Encontre a próxima aventura na sua coleção.</p></div><span className="auth-caption">Sistema de gerenciamento e recomendação de bibliotecas de jogos digitais</span></div>
     <div className="auth-form-wrap"><div className="auth-form"><span className="demo-pill"><Icon name="gamepad" size={15} />SUA CONTA SGRBJ</span><h2>{register ? 'Sua próxima fase começa aqui.' : 'Bom ter você de volta.'}</h2><p className="muted">{register ? 'Crie sua conta e comece a organizar sua coleção.' : 'Entre na sua conta para continuar.'}</p>
-      {message && <div className="notice" role="status">{message}</div>}
+      {(created && !register ? <div className="notice" role="status">Conta criada com sucesso. Entre com seu e-mail e senha.</div> : message && <div className="notice" role="status">{message}</div>)}
       <form className="form" onSubmit={submit} key={String(register)}><fieldset disabled={busy} className="form-fieldset">
         {register && <label>Seu nome<input name="name" autoComplete="name" required minLength={2} maxLength={80} /></label>}
-        <label>E-mail<input name="email" type="email" autoComplete="email" required maxLength={120} /></label>
+        <label>E-mail<input name="email" type="email" defaultValue={register ? '' : created} autoComplete="email" required maxLength={120} /></label>
         <label>Senha<input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={8} required placeholder="Pelo menos 8 caracteres" maxLength={128} /></label>
         {register && <label>Confirmar senha<input name="confirm" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></label>}
       </fieldset>{error && <p className="form-error" role="alert">{error}</p>}<button className="button button-primary full-width" type="submit" disabled={busy}>{busy ? 'Aguarde…' : register ? 'Criar conta' : 'Entrar'}</button></form>

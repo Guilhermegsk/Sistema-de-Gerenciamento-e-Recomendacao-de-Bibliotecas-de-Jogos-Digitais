@@ -35,14 +35,26 @@ export async function verifyLogin(query, returnTo) {
   return claimed.slice(claimed.lastIndexOf('/') + 1)
 }
 
-async function request(path, parameters) {
-  if (!steamConfigured()) throw new PlatformError(503, 'A integração com a Steam não está configurada neste site.')
-  return getJson(`${API}${path}?${new URLSearchParams({ key: process.env.STEAM_API_KEY, format: 'json', l: 'brazilian', ...parameters })}`)
+/** Cookie steamLoginSecure: "SteamID||token". A assinatura do token é conferida pela própria Steam na consulta da biblioteca. */
+export function steamSession(cookie) {
+  try {
+    const [accountId, accessToken] = decodeURIComponent(cookie).split('||')
+    const { sub, exp } = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString('utf8'))
+    if (/^[0-9]{17}$/.test(accountId) && accountId === sub && exp * 1000 > Date.now()) return { accountId, accessToken, expiresAt: exp * 1000 }
+  } catch { /* tratado abaixo */ }
+  throw unavailable('A Steam não retornou uma sessão válida. Entre novamente.')
 }
 
-export async function steamGames(steamId) {
-  const { response = {} } = await request('/IPlayerService/GetOwnedGames/v0001/',
-    { steamid: steamId, include_appinfo: 'true', include_played_free_games: 'true' })
+/** Com a sessão do próprio usuário não é necessária uma chave, e a biblioteca pode ser privada. */
+async function request({ accessToken }, path, parameters) {
+  if (!accessToken && !steamConfigured()) throw new PlatformError(503, 'A integração com a Steam não está configurada neste site.')
+  const access = accessToken ? { access_token: accessToken } : { key: process.env.STEAM_API_KEY }
+  return getJson(`${API}${path}?${new URLSearchParams({ ...access, format: 'json', l: 'brazilian', language: 'brazilian', ...parameters })}`)
+}
+
+export async function steamGames(account) {
+  const { response = {} } = await request(account, '/IPlayerService/GetOwnedGames/v0001/',
+    { steamid: account.accountId, include_appinfo: 'true', include_played_free_games: 'true' })
   if (response.game_count == null) {
     throw unavailable('Biblioteca Steam privada ou indisponível. Nas configurações de privacidade da Steam, deixe os “Detalhes dos jogos” como públicos e tente novamente.')
   }
@@ -55,14 +67,20 @@ export async function steamGames(steamId) {
   return games
 }
 
-export async function steamAchievements(steamId, externalId) {
+export async function steamAchievements(account, externalId) {
   if (!/^[0-9]{1,10}$/.test(externalId)) throw badRequest('Identificador Steam inválido.')
-  const { game } = await request('/ISteamUserStats/GetSchemaForGame/v2/', { appid: externalId })
-  if (!game) throw unavailable('A Steam não disponibilizou o catálogo de conquistas.')
-  const definitions = game.availableGameStats?.achievements || []
+  let definitions
+  if (steamConfigured()) {
+    const { game } = await request({}, '/ISteamUserStats/GetSchemaForGame/v2/', { appid: externalId })
+    definitions = game && (game.availableGameStats?.achievements || [])
+  } else {
+    const { response } = await request(account, '/IPlayerService/GetGameAchievements/v1/', { appid: externalId })
+    definitions = response && (response.achievements || []).map(item => ({ name: item.internal_name, displayName: item.localized_name }))
+  }
+  if (!definitions) throw unavailable('A Steam não disponibilizou o catálogo de conquistas.')
   if (!definitions.length) return []
   let player
-  try { player = (await request('/ISteamUserStats/GetPlayerAchievements/v1/', { steamid: steamId, appid: externalId })).playerstats }
+  try { player = (await request(account, '/ISteamUserStats/GetPlayerAchievements/v1/', { steamid: account.accountId, appid: externalId })).playerstats }
   catch (error) { if (error.upstream !== 403 && error.upstream !== 400) throw error }
   if (!player?.success || !Array.isArray(player.achievements)) {
     throw unavailable('O progresso da Steam está privado ou indisponível. A última sincronização foi preservada.')

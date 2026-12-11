@@ -41,12 +41,12 @@ export function createApi({ store = createBrowserStore(), fetch: request = (...v
     })
   }
 
-  async function remote(path, { body, signal } = {}) {
+  async function remote(path, { body, signal, method = body ? 'POST' : 'GET' } = {}) {
     const timeout = AbortSignal.timeout(70000)
     let response
     try {
       response = await request(`/api/${path}`, {
-        method: body ? 'POST' : 'GET', headers: { 'X-Sgrbj-Account': session(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        method, headers: { 'X-Sgrbj-Account': session(), ...(body ? { 'Content-Type': 'application/json' } : {}) },
         body: body && JSON.stringify(body), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       })
     } catch (error) {
@@ -159,6 +159,9 @@ export function createApi({ store = createBrowserStore(), fetch: request = (...v
       if (platform !== 'Steam') throw invalid('Esta plataforma não oferece login por redirecionamento.')
       return remote('steam/login', { body: {} })
     },
+    startPlatformLogin: platform => remote('login', { body: { platform } }),
+    platformLogin: (id, { signal } = {}) => remote(`login?id=${encodeURIComponent(id)}`, { signal }),
+    cancelPlatformLogin: id => remote(`login?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
     connectPlayStation: npsso => platformRequest('playstation/connect', { body: { npsso } }),
     async syncPlatform(platform, { signal } = {}) {
       const startedAt = new Date().toISOString()

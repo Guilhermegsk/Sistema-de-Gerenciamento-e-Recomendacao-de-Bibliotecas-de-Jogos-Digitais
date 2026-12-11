@@ -7,6 +7,6 @@ export const POST = endpoint(async request => {
   const { platform, externalId } = await body(request)
   return withAccount(request, platform, async account => ({
     platform,
-    items: platform === 'Steam' ? await steamAchievements(account.accountId, String(externalId)) : await playStationAchievements(account, String(externalId)),
+    items: platform === 'Steam' ? await steamAchievements(account, String(externalId)) : await playStationAchievements(account, String(externalId)),
   }))
 })

@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "npm run build && node tests/browser.mjs"
+    "test:browser": "npm run build && node tests/browser.mjs && node tests/login-window.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from './api'
+import { hasPreferences } from './preferences'
 
 export function useLibrary() {
   const [records, setRecords] = useState([])
   const [profile, setProfile] = useState(null)
+  const [needsPreferences, setNeedsPreferences] = useState(false)
   const [progress, setProgress] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -28,6 +30,7 @@ export function useLibrary() {
       const [user, games] = await Promise.all([api.profile({ signal }), api.games({ signal })])
       if (signal?.aborted) return
       setProfile(user)
+      setNeedsPreferences(!hasPreferences(user))
       setRecords(games)
       void loadProgress(signal)
     } catch (failure) {
@@ -79,6 +82,8 @@ export function useLibrary() {
       return user
     })
   }
+  // Só depois da confirmação: salvar não fecha a janela que informa onde alterar as preferências.
+  const finishPreferences = () => setNeedsPreferences(false)
   const reloadGames = useCallback(async () => {
     const games = await api.games()
     setRecords(games)
@@ -96,6 +101,6 @@ export function useLibrary() {
   })), [records, progress])
 
   return { games, profile, loading, error, progressError, pending: pending > 0, reload, reloadGames,
-    addGame, updateGame, removeGame, saveProfile, loadProgress,
+    addGame, updateGame, removeGame, saveProfile, loadProgress, needsPreferences, finishPreferences,
     recordProgress }
 }

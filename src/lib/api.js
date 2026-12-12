@@ -9,7 +9,7 @@ export { ApiError }
 
 /**
  * Serviços do protótipo. Contas, biblioteca, backlog, recomendações e guias ficam no próprio navegador;
- * /api (funções deste mesmo projeto) é usado somente para falar com a Steam e a PlayStation.
+ * /api (funções deste mesmo projeto) é usado somente para falar com a Steam e a PlayStation, inclusive para consultar guias.
  */
 export function createApi({ store = createBrowserStore(), fetch: request = (...values) => fetch(...values), onUnauthorized } = {}) {
   let userId = null
@@ -239,6 +239,12 @@ export function createApi({ store = createBrowserStore(), fetch: request = (...v
       return { available: items.length > 0, items, communityUrl: game.appId ? `https://steamcommunity.com/app/${game.appId}/guides/` : null,
         message: items.length ? null : 'Nenhum guia específico foi cadastrado para este jogo.' }
     }),
+    /** Guias da comunidade Steam; jogos sem App ID são procurados pelo título. */
+    searchGuides: ({ appId, title, search, language = 'pt' }, { signal } = {}) => remote(`guides?${new URLSearchParams({
+      title, language, ...(appId ? { appId } : {}), ...(search ? { search } : {}) })}`, { signal }),
+    readGuide: (id, { signal } = {}) => remote(`guides?id=${encodeURIComponent(id)}`, { signal }),
+    /** Ficha da platina (dificuldade, tempo, perdíveis) em um site de guias. */
+    roadmap: (title, { signal } = {}) => remote(`roadmap?${new URLSearchParams({ title })}`, { signal }),
     async addGuide(id, { title, url, source }) {
       if (!title.trim() || !source.trim() || title.length > 200 || source.length > 200) throw invalid('Informe o título e a fonte do guia, com até 200 caracteres.')
       let target = null

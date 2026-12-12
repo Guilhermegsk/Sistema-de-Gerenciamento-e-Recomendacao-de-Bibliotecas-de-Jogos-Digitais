@@ -86,3 +86,8 @@
 .connection-steps a { color: var(--accent); text-decoration: underline; }
 .login-steps li > span { display: block; }
 .login-steps .button { margin: 10px 0 6px; }
+.preferences-setup { margin-top: 22px; }
+.preferences-setup .form-fieldset { gap: 26px; }
+.preferences-setup h3 { font-size: .95rem; }
+.preferences-setup .preference-options, .preferences-setup .preference-limits { margin-top: 13px; }
+.preferences-setup .form-error { margin-top: 20px; }

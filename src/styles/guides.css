@@ -1,0 +1,55 @@
+.guide-game { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin-bottom: 28px; font-size: .875rem; color: #bdcdae; }
+.roadmap { margin-top: 20px; padding: 20px; border: 1px solid #506a3a; border-radius: 8px; background: #22301a; }
+.roadmap h4, .guide-community h4 { font-size: .9rem; }
+.roadmap-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; margin: 16px 0; }
+.roadmap-facts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 9px; padding: 14px; border-radius: 7px; background: #1b2814; }
+.roadmap-facts svg { color: #bdd69f; }
+.roadmap-facts dd { margin: 0; font-size: 1.1rem; font-weight: 600; color: #e1f1cc; }
+.roadmap-facts dt { grid-column: 1 / -1; font-size: .75rem; line-height: 1.6; color: #a9bf92; overflow-wrap: anywhere; }
+.roadmap-notes { margin-bottom: 18px; font-size: .825rem; }
+.roadmap-notes > summary { cursor: pointer; color: var(--accent); }
+.roadmap-notes ul { margin: 12px 0 0; padding-left: 18px; list-style: disc; line-height: 1.7; color: #c1d1b1; }
+.roadmap > .muted { font-size: .875rem; margin: 12px 0; }
+.roadmap > .field-help { margin: 14px 0 0; }
+.guide-community { margin-top: 28px; }
+.guide-community .muted { font-size: .825rem; margin-top: 6px; }
+.guide-search { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; margin: 16px 0 18px; font-size: .875rem; }
+.guide-results { display: flex; flex-direction: column; gap: 10px; }
+.guide-result { display: flex; align-items: flex-start; gap: 16px; width: 100%; text-align: left; padding: 14px; border: 1px solid #3d522d; border-radius: 8px; background: #1b2814; color: inherit; }
+.guide-result:hover { border-color: #97bb6b; }
+.guide-result > img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.guide-result > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.guide-result strong { display: block; font-size: .9rem; line-height: 1.5; }
+.guide-result span span { display: block; font-size: .75rem; line-height: 1.7; color: #a9bf92; margin-top: 3px; }
+.guide-result span .guide-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+button.guide-link { width: 100%; text-align: left; color: inherit; }
+.guide-saved { margin-top: 24px; }
+.guide-saved h4, .guide-sites h4 { font-size: .9rem; }
+.guide-saved .saved-guide { margin-top: 12px; }
+.guide-sites { margin-top: 28px; }
+.guide-sites .button-row { flex-wrap: wrap; margin-top: 12px; }
+.guide-manual { margin-top: 26px; }
+.guide-manual > summary { cursor: pointer; font-size: .875rem; color: var(--accent); }
+.guide-manual > .guide-form { margin-top: 18px; }
+.guide-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.guide-reader h3 { font-size: 1.3rem; line-height: 1.5; overflow-wrap: anywhere; }
+.guide-reader .muted { font-size: .875rem; margin: 8px 0 20px; }
+.guide-section { border: 1px solid #3d522d; border-radius: 8px; margin-top: 10px; }
+.guide-section > summary { cursor: pointer; padding: 15px 18px; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.guide-section[open] > summary { border-bottom: 1px solid #3d522d; }
+.guide-body { padding: 18px; font-size: .9rem; line-height: 1.8; color: #cbd9bd; overflow-wrap: anywhere; }
+.guide-body img { max-width: 100%; height: auto; border-radius: 6px; vertical-align: middle; }
+.guide-body a { color: var(--accent); text-decoration: underline; }
+.guide-body ul, .guide-body ol { padding-left: 22px; margin: 10px 0; list-style: revert; }
+.guide-body hr { border: 0; border-top: 1px solid #415531; margin: 16px 0; }
+.guide-body blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid #6d8c4c; background: #22301a; }
+.guide-heading { font-size: 1.05rem; font-weight: 600; color: #e1f1cc; margin: 10px 0 4px; }
+.guide-code { font-family: monospace; white-space: pre-wrap; background: #141d0f; padding: 10px 12px; border-radius: 6px; margin: 8px 0; }
+.guide-spoiler { background: #33452a; border-radius: 3px; }
+.guide-table { overflow-x: auto; margin: 12px 0; }
+.guide-table table { border-collapse: collapse; font-size: .825rem; }
+.guide-table th, .guide-table td { border: 1px solid #415531; padding: 8px 11px; text-align: left; vertical-align: top; overflow-wrap: normal; }
+@media (max-width: 600px) {
+  .guide-search { grid-template-columns: 1fr; }
+  .guide-search .button { justify-content: center; }
+}

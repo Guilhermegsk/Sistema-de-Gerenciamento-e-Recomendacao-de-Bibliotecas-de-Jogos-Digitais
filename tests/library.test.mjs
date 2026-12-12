@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { zipSync, strToU8, unzipSync } from 'fflate'
 import { signedClient } from './client.mjs'
+import { platformFetch } from './platforms.mjs'
+import { comparable } from '../server/text.js'
 import { readCsv } from '../src/lib/importFile.js'
 
 const game = (title, extra) => ({ title, platforms: ['Manual'], ...extra })
@@ -122,6 +124,46 @@ test('recomendações: ranking, K, critérios, nova sugestão e mensagens', asyn
   assert.equal((await api.recommendations({ focus: 'short' })).games[0].title, 'Favorito')
   await assert.rejects(api.recommendations({ k: 21 }), { status: 400 })
   await assert.rejects(api.recommendations({ status: 'Concluído' }), { status: 400 })
+})
+
+test('guias: consulta, leitura segura e jogos de outras plataformas', async t => {
+  const original = globalThis.fetch
+  globalThis.fetch = platformFetch
+  t.after(() => { globalThis.fetch = original })
+  const { api } = await signedClient()
+  const found = await api.searchGuides({ appId: 620, title: 'Portal 2' })
+  assert.deepEqual(found.items, [{ id: '2936034273', url: 'https://steamcommunity.com/sharedfiles/filedetails/?id=2936034273', title: 'Guia de conquistas & segredos',
+    author: 'Cynic', description: 'Passo a passo.', image: 'https://image.test/guia.png?a=1&b=2', stars: 5 }])
+  assert.equal((await api.searchGuides({ appId: 620, title: 'Portal 2', search: 'nada' })).items.length, 0)
+  assert.equal((await api.searchGuides({ title: 'God of War™' })).appId, 1593500)
+  assert.equal((await api.searchGuides({ title: 'Bloodborne' })).appId, null)
+  assert.equal((await api.searchGuides({ appId: 1091500, title: 'Cyberpunk 2077' })).restricted, true)
+  const guide = await api.readGuide('2936034273')
+  assert.deepEqual([guide.author, guide.sections.map(section => section.title)], ['Cynic', ['Introdução', 'Fim']])
+  assert.deepEqual(guide.sections[1].content, ['Pronto'])
+  const { content } = guide.sections[0]
+  assert.deepEqual(content[0], { t: 'h', c: [{ t: 'b', c: ['Capítulo 1'] }] })
+  assert.ok(content.includes(' <azul>.'))
+  assert.deepEqual(content.filter(node => node.t === 'a'), [{ t: 'a', href: 'https://example.com/mapa', c: ['mapa'] }])
+  assert.doesNotMatch(JSON.stringify(guide), /alert|javascript/)
+  await assert.rejects(api.readGuide('1'), { status: 404 })
+  await assert.rejects(api.readGuide('../x'), { status: 400 })
+})
+
+test('ficha da platina: dados do site de guias, sem confundir jogos', async t => {
+  const original = globalThis.fetch
+  globalThis.fetch = platformFetch
+  t.after(() => { globalThis.fetch = original })
+  const { api } = await signedClient()
+  const { notes, ...sheet } = (await api.roadmap('God of War™')).sheet
+  assert.deepEqual(sheet, { difficulty: { min: 6, max: 7 }, hours: { min: 50, max: 100, more: true }, total: 37, grades: { platinum: 1, gold: 4, silver: 9, bronze: 23 },
+    missable: 0, online: 1, playthroughs: 1, difficultyMatters: false })
+  assert.equal(notes[0].text, '6-7/10 (depends – note)')
+  assert.deepEqual(await api.roadmap('Bloodborne'), { found: true, source: 'PowerPyx', title: 'Bloodborne', url: 'https://www.powerpyx.com/guides/bloodborne.html', sheet: null })
+  for (const title of ['Portal 2', 'Modern Warfare 4', 'God of War II']) assert.deepEqual(await api.roadmap(title), { found: false })
+  await assert.rejects(api.roadmap(' '), { status: 400 })
+  assert.equal(comparable('The Last of Us™ Part II'), comparable('The Last of Us 2'))
+  assert.equal(comparable('Marvel’s Spider-Man'), comparable("Marvel's Spider-Man"))
 })
 
 test('guias: cadastro, validação da URL e remoção', async () => {

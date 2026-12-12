@@ -26,6 +26,7 @@ test('Steam: login oficial, biblioteca, gêneros, notas e conquistas', async () 
   assert.equal(batch.remaining, 0); assert.equal(batch.updated.length, 2)
   const progress = await api.gameAchievements(games['Portal 2'].id)
   assert.deepEqual([progress.achievements, progress.totalAchievements, progress.remaining, progress.percentage], [1, 2, 1, 50])
+  assert.deepEqual(progress.items.map(item => item.rarity), [74.8, 3.2])
   assert.equal((await api.gameAchievements(games.Celeste.id)).totalAchievements, 0)
   await api.setMissable(games['Portal 2'].id, 'A2', true)
   assert.equal((await api.syncAchievements(games['Portal 2'].id)).items[1].missable, true)
@@ -73,6 +74,7 @@ test('PlayStation: NPSSO, jogos unificados, troféus e platina', async () => {
   assert.deepEqual([progress.platinum, progress.complete, progress.percentage, progress.items.length], [true, true, 100, 0])
   const detailed = await api.syncAchievements(games.Bloodborne.id)
   assert.deepEqual([detailed.platinum, detailed.achievements, detailed.remaining, detailed.items[0].type], [true, 2, 1, 'PLATINUM'])
+  assert.deepEqual(detailed.items.map(item => item.rarity), [4.5, null, null])
 })
 
 test('PlayStation: renova a sessão, mantém a renovação em caso de limite e desconecta quando expira', async () => {
